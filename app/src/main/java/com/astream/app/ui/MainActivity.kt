@@ -17,6 +17,9 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.astream.app.R
 import com.astream.app.databinding.ActivityMainBinding
 import com.astream.app.stream.AudioMode
@@ -32,6 +35,7 @@ class MainActivity : AppCompatActivity() {
     private var streamService: StreamService? = null
     private var bound = false
     private var pendingRequest: StreamRequest? = null
+    private var streamRequested = false
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -61,9 +65,15 @@ class MainActivity : AppCompatActivity() {
             bound = true
             service.setListener { message ->
                 val live = message == getString(R.string.status_live)
-                setStatus(message, error = message.startsWith("Error"))
+                setStatus(message, error = message != getString(R.string.status_live) &&
+                    message != getString(R.string.status_connecting) &&
+                    message != getString(R.string.status_stopped) &&
+                    message != getString(R.string.status_idle))
+                if (!service.isStreaming() && message != getString(R.string.status_connecting)) {
+                    streamRequested = false
+                }
                 binding.startStopButton.text = getString(
-                    if (service.isStreaming() || live) R.string.btn_stop else R.string.btn_start,
+                    if (streamRequested || service.isStreaming() || live) R.string.btn_stop else R.string.btn_start,
                 )
             }
             if (service.isStreaming()) {
@@ -79,8 +89,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
 
         binding.destinationGroup.setOnCheckedChangeListener { _, _ -> applyDestination() }
         binding.videoGroup.setOnCheckedChangeListener { _, _ -> updateCameraSurface() }
@@ -101,7 +117,7 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
         }
         binding.startStopButton.setOnClickListener {
-            if (streamService?.isStreaming() == true) stopStream() else requestStart()
+            if (streamRequested || streamService?.isStreaming() == true) stopStream() else requestStart()
         }
     }
 
@@ -194,23 +210,32 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun beginStream(request: StreamRequest, resultCode: Int, data: Intent?) {
-        // El servicio tiene que estar en primer plano antes de getMediaProjection (Android 14+).
-        StreamService.start(this)
+        // El consentimiento de captura tiene que existir antes de promover el servicio a mediaProjection.
+        if (request.needsProjection() && (resultCode != RESULT_OK || data == null)) {
+            setStatus(getString(R.string.error_projection), error = true)
+            return
+        }
+        streamRequested = true
+        StreamService.start(this, request, resultCode, data)
         val service = streamService
         if (service == null) {
             setStatus(getString(R.string.status_connecting), error = false)
-            binding.root.postDelayed({ beginStream(request, resultCode, data) }, 250)
+            binding.root.postDelayed({ attachPreviewIfNeeded(request, 0) }, 250)
             return
         }
-        val error = service.startStreaming(request, resultCode, data)
-        if (error != null) {
-            setStatus(error, error = true)
-        } else {
-            binding.startStopButton.text = getString(R.string.btn_stop)
-            setStatus(getString(R.string.status_connecting), error = false)
-            if (request.videoMode != VideoMode.SCREEN) {
-                service.startCameraPreview(binding.cameraSurface)
-            }
+        binding.startStopButton.text = getString(R.string.btn_stop)
+        setStatus(getString(R.string.status_connecting), error = false)
+        attachPreviewIfNeeded(request, 0)
+    }
+
+    private fun attachPreviewIfNeeded(request: StreamRequest, attempt: Int) {
+        val service = streamService
+        if (service != null && request.videoMode != VideoMode.SCREEN && service.isStreaming()) {
+            service.startCameraPreview(binding.cameraSurface)
+            return
+        }
+        if (attempt < 8) {
+            binding.root.postDelayed({ attachPreviewIfNeeded(request, attempt + 1) }, 250)
         }
     }
 
@@ -220,7 +245,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun stopStream() {
+        streamRequested = false
         streamService?.stopStreaming()
+        StreamService.stop(this)
         binding.startStopButton.text = getString(R.string.btn_start)
         setStatus(getString(R.string.status_stopped), error = false)
     }
