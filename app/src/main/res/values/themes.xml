@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Astream" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/astream_primary</item>
+        <item name="colorOnPrimary">@color/astream_on_primary</item>
+        <item name="android:statusBarColor">@color/astream_bg</item>
+        <item name="android:navigationBarColor">@color/astream_bg</item>
+        <item name="android:windowBackground">@color/astream_bg</item>
+        <item name="colorSurface">@color/astream_surface</item>
+        <item name="android:textColorPrimary">@color/astream_text</item>
+    </style>
+</resources>

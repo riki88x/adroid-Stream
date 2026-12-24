@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Astream</string>
+    <string name="app_tagline">Transmití juegos del teléfono a Twitch, YouTube o X, o mandá la pantalla a la PC.</string>
+
+    <string name="section_destination">Destino</string>
+    <string name="dest_twitch">Twitch</string>
+    <string name="dest_youtube">YouTube</string>
+    <string name="dest_x">X</string>
+    <string name="dest_custom">RTMP propio</string>
+    <string name="dest_pc">PC / OBS</string>
+
+    <string name="label_ingest_url">URL de ingesta</string>
+    <string name="label_stream_key">Clave de transmisión</string>
+    <string name="hint_stream_key">Pegá la clave. No se guarda en el código de la app.</string>
+    <string name="hint_x_url">X no tiene una URL única. Copiá la URL RTMP o RTMPS que muestra Live Studio.</string>
+    <string name="hint_custom_url">URL RTMP o RTMPS, por ejemplo rtmp://servidor/live</string>
+    <string name="hint_pc_url">En la PC: rtmp://IP_DE_LA_PC:1935/live</string>
+    <string name="hint_pc_key">Nombre del stream, por ejemplo astream</string>
+    <string name="twitch_help">La clave está en el panel de creador de Twitch, Ajustes, Transmisión.</string>
+    <string name="youtube_help">La clave está en YouTube Studio, Crear, Emitir en directo.</string>
+    <string name="x_help">En X, abrí Live Studio, creá una fuente y pegá la URL y la clave que te muestre. Hace falta la función de directo de X.</string>
+    <string name="custom_help">Usá cualquier servidor RTMP o RTMPS. La URL y la clave las escribe el usuario.</string>
+    <string name="pc_help">El teléfono publica por RTMP a un servidor en la PC. OBS recibe esa señal. scrcpy no necesita esta app.</string>
+
+    <string name="section_video">Video</string>
+    <string name="video_screen">Pantalla o juego</string>
+    <string name="video_camera_front">Cámara frontal como fuente</string>
+    <string name="video_camera_back">Cámara trasera como fuente</string>
+    <string name="camera_preview_title">Vista de la cámara mientras transmitís</string>
+    <string name="camera_preview_off">Sin vista de cámara</string>
+    <string name="camera_preview_front">Mostrar cámara frontal</string>
+    <string name="camera_preview_back">Mostrar cámara trasera</string>
+    <string name="camera_preview_help">Con la pantalla como fuente, la vista flotante queda sobre el juego y entra en la captura. Hace falta el permiso para mostrarse sobre otras apps. Si la cámara es la fuente, la vista previa aparece en esta pantalla.</string>
+    <string name="btn_overlay_permission">Permitir vista sobre otras apps</string>
+
+    <string name="section_audio">Audio</string>
+    <string name="audio_media">Solo audio del dispositivo</string>
+    <string name="audio_media_mic">Audio del dispositivo y micrófono</string>
+    <string name="audio_muted">Sin audio</string>
+    <string name="audio_help">El audio del dispositivo usa la captura de reproducción de Android 10 o posterior. Algunos juegos bloquean esa captura.</string>
+
+    <string name="section_pc">Enviar la pantalla a la PC</string>
+    <string name="pc_obs_title">OBS por Wi‑Fi o USB</string>
+    <string name="pc_obs_body">1. En la PC, instalá un servidor RTMP local, por ejemplo MediaMTX, y dejalo escuchando en el puerto 1935.\n2. En OBS agregá una fuente de medios con rtmp://127.0.0.1:1935/live/astream.\n3. En Astream elegí PC / OBS, poné rtmp://IP_DE_LA_PC:1935/live y la clave astream, y empezá a transmitir.\n4. Por USB podés usar adb reverse tcp:1935 tcp:1935 y publicar a rtmp://127.0.0.1:1935/live. El teléfono y la PC tienen que estar en la misma red si usás Wi‑Fi.</string>
+    <string name="pc_scrcpy_title">scrcpy, sin esta app</string>
+    <string name="pc_scrcpy_body">scrcpy refleja cualquier teléfono Android por USB o Wi‑Fi y no necesita Astream ni un protocolo propio. En la PC ejecutá scrcpy. Después, en OBS, capturá la ventana de scrcpy. Para Wi‑Fi: adb tcpip 5555 y adb connect IP_DEL_TELEFONO:5555, y luego scrcpy.</string>
+    <string name="btn_copy_scrcpy">Copiar comandos de scrcpy</string>
+    <string name="scrcpy_commands">scrcpy\nadb tcpip 5555\nadb connect IP_DEL_TELEFONO:5555\nscrcpy</string>
+    <string name="copied">Copiado</string>
+
+    <string name="btn_start">Empezar transmisión</string>
+    <string name="btn_stop">Detener transmisión</string>
+    <string name="status_idle">Listo para transmitir</string>
+    <string name="status_connecting">Conectando…</string>
+    <string name="status_live">En vivo</string>
+    <string name="status_error">Error: %1$s</string>
+    <string name="status_stopped">Transmisión detenida</string>
+
+    <string name="error_missing_url">Falta la URL de ingesta.</string>
+    <string name="error_missing_key">Falta la clave de transmisión.</string>
+    <string name="error_bad_url">La URL tiene que empezar con rtmp:// o rtmps://.</string>
+    <string name="error_permissions">Hacen falta los permisos para capturar, usar el micrófono o la cámara.</string>
+    <string name="error_projection">Hay que aceptar la captura de pantalla para transmitir el juego o el audio del dispositivo.</string>
+    <string name="error_prepare">No se pudo preparar el codificador de video o audio.</string>
+    <string name="error_overlay">Para ver la cámara sobre el juego, permití que Astream se muestre sobre otras apps.</string>
+
+    <string name="notification_channel">Transmisión</string>
+    <string name="notification_title">Astream está transmitiendo</string>
+    <string name="notification_text">Captura de pantalla o cámara en curso</string>
+    <string name="notification_preview_title">Vista de cámara de Astream</string>
+    <string name="notification_preview_text">La cámara se muestra mientras transmitís</string>
+    <string name="notification_stop">Detener</string>
+
+    <string name="permission_rationale">Astream pide captura de pantalla, micrófono, cámara y notificaciones solo para transmitir.</string>
+</resources>
